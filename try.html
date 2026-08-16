@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test</title>
+</head>
+<body>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #1a1a1a;
+            font-family: Arial, sans-serif;
+        }
+
+        table {
+            border-collapse: collapse;
+            background-color: #262626;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            overflow: hidden; 
+        }
+
+        td {
+            width: 100px;
+            height: 100px;
+            border: 3px solid #333333;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        tr:first-child td { border-top: none; }
+        tr:last-child td { border-bottom: none; }
+        td:first-child { border-left: none; }
+        td:last-child { border-right: none; }
+    </style>
+    
+    <script>
+        let board = [
+            ['b0','b0','b0'],
+            ['b0','b0','b0'],
+            ['b0','b0','b0']
+        ];
+
+        let one, two, three, four, five, six, seven, eight, nine;
+        let keyMap = {};
+
+        function updateKeyMap() {
+            one = board[2][0]; 
+            two = board[2][1]; 
+            three = board[2][2];
+            four = board[1][0]; 
+            five = board[1][1]; 
+            six = board[1][2];
+            seven = board[0][0]; 
+            eight = board[0][1]; 
+            nine = board[0][2];
+
+            keyMap['1'] = one; keyMap['Numpad1'] = one;
+            keyMap['2'] = two; keyMap['Numpad2'] = two;
+            keyMap['3'] = three; keyMap['Numpad3'] = three;
+            keyMap['4'] = four; keyMap['Numpad4'] = four;
+            keyMap['5'] = five; keyMap['Numpad5'] = five;
+            keyMap['6'] = six; keyMap['Numpad6'] = six;
+            keyMap['7'] = seven; keyMap['Numpad7'] = seven;
+            keyMap['8'] = eight; keyMap['Numpad8'] = eight;
+            keyMap['9'] = nine; keyMap['Numpad9'] = nine;
+        }
+
+        let point = 0;
+        let currentPressedKey = null;
+
+        function read(){
+            for (let n = 0; n < 3; n++) {
+                for (let m = 0; m < 3; m++) {
+                    let id = "" + n + m;
+                    let a = board[n][m];
+                    if (parseInt(a[1]) !== 0 && a[0] === 'g'){
+                        document.getElementById(id).style.backgroundColor = "green";
+                    } else {
+                        document.getElementById(id).style.backgroundColor = "";
+                    }
+                }
+            }
+        }        
+
+        function pass(){
+            let number1 = Math.floor(Math.random()* 3);
+            let number2 = Math.floor(Math.random()* 3);
+            board[number1][number2] = 'g5';
+            updateKeyMap();
+        }
+
+        function give(){
+            if (currentPressedKey && keyMap[currentPressedKey] === 'g5') {
+                point += 1;
+                console.log("Puan! Toplam:", point);
+            }
+            currentPressedKey = null;
+        }
+
+        function clean(){
+            board = [
+                ['b0','b0','b0'],
+                ['b0','b0','b0'],
+                ['b0','b0','b0']
+            ];
+            updateKeyMap();
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.code.startsWith('Numpad')) {
+                currentPressedKey = event.code;
+            } else {
+                currentPressedKey = event.key;
+            }
+            give();
+        });
+
+        document.addEventListener("DOMContentLoaded", function() {
+            updateKeyMap();
+            let i = 0;
+            function loop() {
+                if (i < 10) {
+                    pass();
+                    read();
+                    setTimeout(() => {
+                        clean();
+                        read();
+                        i++;
+                        setTimeout(loop, 1000);
+                    }, 800);
+                } else {
+                    console.log("Oyun Bitti! Toplam Puan:", point);
+                }
+            }
+            loop();
+        });
+    </script>
+
+    <table>
+        <tr>
+            <td id="00"></td>
+            <td id="01"></td>
+            <td id="02"></td>
+        </tr>
+        <tr>
+            <td id="10"></td>
+            <td id="11"></td>
+            <td id="12"></td>
+        </tr>
+        <tr>
+            <td id="20"></td>
+            <td id="21"></td>
+            <td id="22"></td>
+        </tr>
+    </table>
+</body>
+</html>
